@@ -1,0 +1,625 @@
+import { useState } from "react";
+
+const sections = [
+  { id: "executive", label: "Executive Summary" },
+  { id: "objectives", label: "Objectives & Scope" },
+  { id: "usecases", label: "Use Cases" },
+  { id: "architecture", label: "System Architecture" },
+  { id: "rag", label: "RAG System Design" },
+  { id: "costmodel", label: "Cost Strategy" },
+  { id: "tech", label: "Tech Stack" },
+  { id: "repo", label: "GitHub Repo Guide" },
+  { id: "timeline", label: "POC Timeline" },
+  { id: "risks", label: "Risks & Mitigations" },
+];
+
+const badge = (text, color) => (
+  <span style={{ background: color, color: "#fff", borderRadius: 4, padding: "2px 8px", fontSize: 11, fontWeight: 700, marginLeft: 6 }}>{text}</span>
+);
+
+const Card = ({ children, style }) => (
+  <div style={{ background: "#fff", borderRadius: 10, boxShadow: "0 1px 6px rgba(0,0,0,0.08)", padding: 24, marginBottom: 20, ...style }}>{children}</div>
+);
+
+const SectionTitle = ({ children }) => (
+  <h2 style={{ fontSize: 20, fontWeight: 700, color: "#1a1a2e", marginBottom: 16, paddingBottom: 8, borderBottom: "2px solid #e8f0fe" }}>{children}</h2>
+);
+
+const Tag = ({ children, color = "#4f46e5" }) => (
+  <span style={{ display: "inline-block", background: color + "18", color, border: `1px solid ${color}44`, borderRadius: 20, padding: "2px 10px", fontSize: 12, fontWeight: 600, marginRight: 6, marginBottom: 4 }}>{children}</span>
+);
+
+const Step = ({ num, title, desc }) => (
+  <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+    <div style={{ minWidth: 32, height: 32, borderRadius: "50%", background: "#4f46e5", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 14 }}>{num}</div>
+    <div><div style={{ fontWeight: 700, color: "#1a1a2e" }}>{title}</div><div style={{ color: "#555", fontSize: 14, marginTop: 2 }}>{desc}</div></div>
+  </div>
+);
+
+const Table = ({ headers, rows }) => (
+  <div style={{ overflowX: "auto" }}>
+    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+      <thead>
+        <tr>{headers.map(h => <th key={h} style={{ background: "#f0f0f8", padding: "10px 14px", textAlign: "left", fontWeight: 700, color: "#1a1a2e", border: "1px solid #e0e0f0" }}>{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fafafe" }}>
+          {r.map((c, j) => <td key={j} style={{ padding: "9px 14px", border: "1px solid #e0e0f0", color: "#333" }}>{c}</td>)}
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+);
+
+const CodeBlock = ({ code }) => (
+  <pre style={{ background: "#1a1a2e", color: "#a5d6ff", borderRadius: 8, padding: 16, fontSize: 12, overflowX: "auto", lineHeight: 1.6 }}>{code}</pre>
+);
+
+export default function App() {
+  const [active, setActive] = useState("executive");
+
+  const renderSection = () => {
+    switch (active) {
+
+      case "executive": return (
+        <div>
+          <SectionTitle>Executive Summary</SectionTitle>
+          <Card style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)", color: "#fff" }}>
+            <div style={{ fontSize: 28, fontWeight: 800, marginBottom: 6 }}>EcomAI</div>
+            <div style={{ fontSize: 15, opacity: 0.8, marginBottom: 16 }}>Intelligent Commerce Agent — Proof of Concept</div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              {["AI-Powered", "RAG Architecture", "Cost-Optimised", "JavaScript Stack"].map(t => (
+                <span key={t} style={{ background: "rgba(255,255,255,0.15)", borderRadius: 20, padding: "4px 12px", fontSize: 12 }}>{t}</span>
+              ))}
+            </div>
+          </Card>
+          <Card>
+            <p style={{ color: "#333", lineHeight: 1.8, marginBottom: 12 }}>
+              <strong>EcomAI</strong> is a purpose-built AI shopping agent designed to augment the customer experience on our e-commerce platform. Rather than requiring customers to navigate catalogues manually, EcomAI acts as a knowledgeable, always-available sales associate — understanding natural language queries, interpreting product images, making contextual recommendations, and facilitating end-to-end purchasing — all without leaving the platform.
+            </p>
+            <p style={{ color: "#333", lineHeight: 1.8, marginBottom: 12 }}>
+              This document presents the Proof of Concept (POC) architecture, design rationale, and implementation roadmap for EcomAI. It is intended for review by the Product, Engineering, and Management teams prior to formal development approval.
+            </p>
+            <div style={{ background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 8, padding: 16 }}>
+              <div style={{ fontWeight: 700, color: "#166534", marginBottom: 4 }}>🎯 Core Value Proposition</div>
+              <div style={{ color: "#166534", fontSize: 14, lineHeight: 1.7 }}>
+                EcomAI reduces customer drop-off, increases average order value through intelligent recommendations, and lowers operational support costs — all while being constrained exclusively to platform inventory data, ensuring brand safety and relevance.
+              </div>
+            </div>
+          </Card>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
+            {[
+              { label: "Target Drop-off Reduction", value: "~35%", color: "#4f46e5" },
+              { label: "Support Query Deflection", value: "~60%", color: "#0891b2" },
+              { label: "Recommendation CTR Lift", value: "~25%", color: "#059669" },
+              { label: "POC Duration", value: "6 Weeks", color: "#d97706" },
+            ].map(m => (
+              <Card key={m.label} style={{ textAlign: "center", margin: 0 }}>
+                <div style={{ fontSize: 26, fontWeight: 800, color: m.color }}>{m.value}</div>
+                <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>{m.label}</div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      );
+
+      case "objectives": return (
+        <div>
+          <SectionTitle>Objectives & Scope</SectionTitle>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>POC Objectives</div>
+            {[
+              ["Validate AI-driven product discovery", "Confirm that natural language and image-based queries can accurately retrieve relevant products from the inventory."],
+              ["Demonstrate intelligent checkout flow", "Show that the agent can distinguish between guest and authenticated users, and handle cart/checkout actions accordingly."],
+              ["Prove recommendation quality", "Validate that contextual, intent-aware product recommendations improve engagement without requiring manual curation."],
+              ["Establish cost-efficient RAG pipeline", "Demonstrate that Retrieval-Augmented Generation reduces AI inference costs significantly vs. full-context approaches."],
+              ["Enforce inventory boundary", "Confirm the agent strictly operates within platform inventory — zero hallucination of external products."],
+            ].map(([t, d], i) => <Step key={i} num={i + 1} title={t} desc={d} />)}
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>Scope Definition</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div style={{ background: "#f0fdf4", borderRadius: 8, padding: 16 }}>
+                <div style={{ fontWeight: 700, color: "#166534", marginBottom: 8 }}>✅ In Scope (POC)</div>
+                {["Text-based product Q&A","Image-based product lookup","Cart management (guest & auth)","Checkout link / auto-checkout","Contextual recommendations","RAG pipeline with inventory","Basic conversation memory"].map(i => <div key={i} style={{ fontSize: 13, color: "#166534", marginBottom: 4 }}>• {i}</div>)}
+              </div>
+              <div style={{ background: "#fff7ed", borderRadius: 8, padding: 16 }}>
+                <div style={{ fontWeight: 700, color: "#9a3412", marginBottom: 8 }}>❌ Out of Scope (POC)</div>
+                {["Payment processing","Order tracking","Returns / refunds","Multi-language support","Voice interface","CRM integration","A/B testing framework"].map(i => <div key={i} style={{ fontSize: 13, color: "#9a3412", marginBottom: 4 }}>• {i}</div>)}
+              </div>
+            </div>
+          </Card>
+        </div>
+      );
+
+      case "usecases": return (
+        <div>
+          <SectionTitle>Use Cases</SectionTitle>
+          {[
+            {
+              id: "UC-01", title: "Product Discovery (Text & Image)", actor: "Visitor / User", color: "#4f46e5",
+              flow: ["Customer types a query or uploads a product image","Agent analyses input and queries the RAG pipeline","Relevant products retrieved from inventory vector store","Agent responds with product details, price, and materials","No external data is referenced at any point"],
+              outcome: "Customer receives accurate, inventory-bound product information instantly."
+            },
+            {
+              id: "UC-02", title: "Cart & Checkout Management", actor: "Visitor / Authenticated User", color: "#0891b2",
+              flow: ["Customer expresses intent to purchase","Agent identifies authentication state","Guest: product added to cart, checkout link provided","Authenticated: agent completes checkout, sends confirmation via registered email/phone","Order confirmation includes order ID and summary"],
+              outcome: "Frictionless purchase flow with zero manual navigation required for logged-in users."
+            },
+            {
+              id: "UC-03", title: "Proactive Recommendations", actor: "User", color: "#059669",
+              flow: ["Agent tracks items viewed and queries made in session","Recommendation engine analyses intent signals","Agent surfaces 2–3 contextually relevant products","Recommendations sourced exclusively from live inventory"],
+              outcome: "Increased basket size and session depth through intelligent, timely suggestions."
+            },
+            {
+              id: "UC-04", title: "Objection Handling & Alternatives", actor: "Visitor / User", color: "#d97706",
+              flow: ["Customer declines a product or expresses dissatisfaction","Agent acknowledges and pivots (mirroring human sales behaviour)","Alternative products retrieved based on category, price range, or attribute similarity","Agent presents alternatives conversationally, not as a generic list"],
+              outcome: "Reduced bounce rate; customer retained within the purchase funnel."
+            },
+            {
+              id: "UC-05", title: "Inventory Boundary Enforcement", actor: "Agent (System)", color: "#dc2626",
+              flow: ["Every agent response is validated against inventory context","Prompt system instruction prohibits external product references","If no match found, agent transparently communicates unavailability","Agent then offers closest available alternatives"],
+              outcome: "Zero brand-safety risk; full compliance with inventory constraints."
+            },
+          ].map(uc => (
+            <Card key={uc.id}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <span style={{ background: uc.color, color: "#fff", borderRadius: 6, padding: "3px 10px", fontWeight: 700, fontSize: 12 }}>{uc.id}</span>
+                <div style={{ fontWeight: 700, fontSize: 16, color: "#1a1a2e" }}>{uc.title}</div>
+                <Tag color={uc.color}>{uc.actor}</Tag>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 16 }}>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: "#666", marginBottom: 8 }}>FLOW</div>
+                  {uc.flow.map((f, i) => <div key={i} style={{ fontSize: 13, color: "#333", marginBottom: 6, paddingLeft: 8, borderLeft: `3px solid ${uc.color}` }}>{i + 1}. {f}</div>)}
+                </div>
+                <div style={{ background: uc.color + "10", borderRadius: 8, padding: 14 }}>
+                  <div style={{ fontWeight: 700, fontSize: 12, color: uc.color, marginBottom: 6 }}>EXPECTED OUTCOME</div>
+                  <div style={{ fontSize: 13, color: "#333", lineHeight: 1.6 }}>{uc.outcome}</div>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      );
+
+      case "architecture": return (
+        <div>
+          <SectionTitle>System Architecture</SectionTitle>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16, color: "#1a1a2e" }}>High-Level Architecture Overview</div>
+            <div style={{ background: "#f8faff", borderRadius: 10, padding: 20, fontFamily: "monospace", fontSize: 12, lineHeight: 2, color: "#1a1a2e" }}>
+              <div style={{ textAlign: "center", marginBottom: 8 }}>
+                <span style={{ background: "#4f46e5", color: "#fff", padding: "4px 16px", borderRadius: 6 }}>Customer Interface (Chat Widget)</span>
+              </div>
+              <div style={{ textAlign: "center", color: "#888" }}>↕ HTTPS / WebSocket</div>
+              <div style={{ textAlign: "center", marginBottom: 4 }}>
+                <span style={{ background: "#0891b2", color: "#fff", padding: "4px 16px", borderRadius: 6 }}>EcomAI Orchestration Layer (Node.js / Express)</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, margin: "12px 0", textAlign: "center" }}>
+                <div style={{ background: "#059669", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Intent Classifier</div>
+                <div style={{ background: "#d97706", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Session Manager</div>
+                <div style={{ background: "#dc2626", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Auth State Handler</div>
+              </div>
+              <div style={{ textAlign: "center", color: "#888" }}>↕</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, margin: "8px 0", textAlign: "center" }}>
+                <div style={{ background: "#7c3aed", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>RAG Pipeline<br/><span style={{ opacity: 0.8 }}>(Embed → Retrieve → Augment)</span></div>
+                <div style={{ background: "#be185d", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Claude API<br/><span style={{ opacity: 0.8 }}>(claude-sonnet-4)</span></div>
+              </div>
+              <div style={{ textAlign: "center", color: "#888" }}>↕</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, margin: "8px 0", textAlign: "center" }}>
+                <div style={{ background: "#1a1a2e", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Vector Store<br/>(Pinecone)</div>
+                <div style={{ background: "#1a1a2e", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Inventory DB<br/>(PostgreSQL)</div>
+                <div style={{ background: "#1a1a2e", color: "#fff", padding: "6px 10px", borderRadius: 6, fontSize: 11 }}>Cart/Order API<br/>(Platform)</div>
+              </div>
+            </div>
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>Component Responsibilities</div>
+            <Table
+              headers={["Component", "Role", "Technology"]}
+              rows={[
+                ["Chat Widget", "Customer-facing conversational UI with text and image upload support", "React.js / Web Component"],
+                ["Orchestration Layer", "Routes intents, manages conversation state, coordinates all subsystems", "Node.js + Express"],
+                ["Intent Classifier", "Determines whether query is discovery, purchase, recommendation, or objection", "Claude API (prompt-based)"],
+                ["Session Manager", "Maintains per-user conversation context within a session", "Redis"],
+                ["Auth State Handler", "Detects login state; directs checkout flow accordingly", "Platform Auth API"],
+                ["RAG Pipeline", "Retrieves only relevant inventory chunks before LLM call", "LangChain.js + Pinecone"],
+                ["Vector Store", "Stores embedded product catalogue for semantic search", "Pinecone"],
+                ["Inventory DB", "Source of truth for product data, pricing, and stock", "PostgreSQL"],
+                ["LLM (Claude)", "Generates human-quality responses grounded in retrieved context", "Anthropic Claude API"],
+                ["Cart / Order API", "Executes cart additions and checkout for authenticated users", "Platform Internal API"],
+              ]}
+            />
+          </Card>
+        </div>
+      );
+
+      case "rag": return (
+        <div>
+          <SectionTitle>RAG System Design</SectionTitle>
+          <Card style={{ background: "#faf5ff", border: "1px solid #e9d5ff" }}>
+            <div style={{ fontWeight: 700, fontSize: 15, color: "#7c3aed", marginBottom: 8 }}>Why RAG? — The Cost Argument</div>
+            <p style={{ fontSize: 14, color: "#333", lineHeight: 1.8 }}>
+              Sending the entire product catalogue to the LLM with every request is prohibitively expensive and technically unsound. RAG solves this by retrieving only the 3–5 most relevant product records before the LLM call — reducing token consumption by up to <strong>85%</strong> per request, while simultaneously improving response accuracy and eliminating the risk of the model fabricating products.
+            </p>
+          </Card>
+
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>RAG Pipeline — Step by Step</div>
+            {[
+              { phase: "INGEST", color: "#059669", steps: [
+                ["Extract", "Pull all product records from PostgreSQL inventory database"],
+                ["Chunk", "Structure each product as a self-contained text document: name, description, category, price, materials, SKU"],
+                ["Embed", "Generate vector embeddings using text-embedding-3-small (OpenAI) or equivalent"],
+                ["Store", "Upsert embeddings into Pinecone with metadata (SKU, price, stock status)"],
+                ["Sync", "Re-embed on inventory updates via a scheduled job or webhook trigger"],
+              ]},
+              { phase: "QUERY", color: "#4f46e5", steps: [
+                ["Receive", "Accept user text query or image input"],
+                ["Embed Query", "Convert query text (or image caption) to the same embedding space"],
+                ["Retrieve", "Run cosine similarity search in Pinecone — top-K results (K=5)"],
+                ["Filter", "Apply metadata filters: in-stock only, active listings"],
+                ["Augment", "Inject retrieved product chunks into the Claude system prompt as grounded context"],
+                ["Generate", "Claude produces a response strictly from the injected context — no hallucination path"],
+              ]},
+            ].map(({ phase, color, steps }) => (
+              <div key={phase} style={{ marginBottom: 20 }}>
+                <div style={{ background: color, color: "#fff", display: "inline-block", borderRadius: 6, padding: "3px 12px", fontSize: 12, fontWeight: 700, marginBottom: 12 }}>{phase} PHASE</div>
+                {steps.map(([t, d], i) => <Step key={i} num={i + 1} title={t} desc={d} />)}
+              </div>
+            ))}
+          </Card>
+
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Image Query Handling</div>
+            <div style={{ background: "#fef3c7", borderRadius: 8, padding: 14, marginBottom: 12, fontSize: 14, color: "#92400e" }}>
+              When a customer uploads a product photo, the image is first captioned using Claude's vision capability. The generated caption is then used as the RAG query — seamlessly integrating visual search into the same retrieval pipeline.
+            </div>
+            <CodeBlock code={`// Image → Caption → RAG Query (Node.js)
+async function imageToRagQuery(base64Image) {
+  const captionRes = await anthropic.messages.create({
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 200,
+    messages: [{
+      role: "user",
+      content: [
+        { type: "image", source: { type: "base64", media_type: "image/jpeg", data: base64Image }},
+        { type: "text", text: "Describe this product in 1–2 sentences focusing on type, colour, and material." }
+      ]
+    }]
+  });
+  const caption = captionRes.content[0].text;
+  return retrieveFromVectorStore(caption); // feed into RAG
+}`} />
+          </Card>
+
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Inventory Boundary System Prompt</div>
+            <p style={{ fontSize: 14, color: "#555", marginBottom: 12 }}>The following system prompt is injected with every LLM call, ensuring the agent never references products outside the retrieved inventory context:</p>
+            <CodeBlock code={`const SYSTEM_PROMPT = \`
+You are EcomAI, a helpful shopping assistant for [Platform Name].
+
+STRICT RULES — you must follow these without exception:
+1. You may ONLY recommend or discuss products present in the CONTEXT below.
+2. If no suitable product exists in CONTEXT, say so honestly and offer the closest match.
+3. NEVER mention, invent, or reference products outside the provided CONTEXT.
+4. If the user wants to buy, guide them through the checkout process.
+5. Always be helpful, friendly, and concise.
+
+CONTEXT (retrieved inventory):
+\${retrievedProductChunks}
+\`;`} />
+          </Card>
+        </div>
+      );
+
+      case "costmodel": return (
+        <div>
+          <SectionTitle>Cost Strategy & Optimisation</SectionTitle>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>Token Cost Comparison</div>
+            <Table
+              headers={["Approach", "Avg. Tokens / Request", "Est. Cost / 1K Requests", "Accuracy"]}
+              rows={[
+                ["Full Catalogue in Prompt", "~80,000", "$24.00", "Moderate (hallucination risk)"],
+                ["RAG (Top-5 Retrieval)", "~2,500", "$0.75", "High (grounded)"],
+                ["Savings with RAG", "97% fewer tokens", "96.9% cheaper", "Better"],
+              ]}
+            />
+            <div style={{ background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 8, padding: 12, marginTop: 12, fontSize: 13, color: "#166534" }}>
+              💡 At 100,000 daily requests, RAG saves approximately <strong>$2,325 per day</strong> in LLM API costs vs. full-catalogue prompting.
+            </div>
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>Additional Cost Controls</div>
+            {[
+              ["Embedding Cache", "Frequently queried terms are cached to avoid repeated embedding API calls. Cache invalidated only on inventory updates."],
+              ["Session Context Pruning", "Conversation history sent to the LLM is capped at the last 6 turns, preventing unbounded token growth in long sessions."],
+              ["Model Tiering", "Simple intent classification uses a lightweight model. Only product generation and recommendation use the full Claude Sonnet model."],
+              ["Async Inventory Sync", "Embeddings are refreshed asynchronously on product updates — no blocking calls during customer interactions."],
+              ["Rate Limiting", "Per-user request throttling prevents abuse and controls runaway API costs in production."],
+            ].map(([t, d]) => (
+              <div key={t} style={{ display: "flex", gap: 12, marginBottom: 14 }}>
+                <div style={{ minWidth: 8, borderRadius: 4, background: "#4f46e5" }} />
+                <div><div style={{ fontWeight: 700, color: "#1a1a2e", fontSize: 14 }}>{t}</div><div style={{ fontSize: 13, color: "#555", marginTop: 2 }}>{d}</div></div>
+              </div>
+            ))}
+          </Card>
+        </div>
+      );
+
+      case "tech": return (
+        <div>
+          <SectionTitle>Technology Stack</SectionTitle>
+          <Card>
+            <Table
+              headers={["Layer", "Technology", "Purpose", "Rationale"]}
+              rows={[
+                ["Frontend", "React.js", "Chat widget UI", "Team proficiency; component reuse"],
+                ["Backend", "Node.js + Express", "API orchestration", "JavaScript-native; low latency"],
+                ["LLM", "Anthropic Claude (Sonnet 4)", "Language understanding & generation", "Best-in-class instruction following; vision support"],
+                ["Embeddings", "OpenAI text-embedding-3-small", "Vector generation", "Cost-efficient; high quality"],
+                ["Vector Store", "Pinecone", "Semantic product search", "Managed; scalable; metadata filtering"],
+                ["Session Store", "Redis", "Conversation memory", "Sub-millisecond reads; TTL support"],
+                ["Database", "PostgreSQL", "Inventory source of truth", "Existing platform database"],
+                ["Orchestration", "LangChain.js", "RAG pipeline management", "JavaScript-native; reduces boilerplate"],
+                ["Deployment", "Vercel / AWS Lambda", "Serverless hosting", "Auto-scaling; pay-per-use"],
+                ["Monitoring", "LangSmith", "LLM observability & tracing", "Token tracking; quality auditing"],
+              ]}
+            />
+          </Card>
+        </div>
+      );
+
+      case "repo": return (
+        <div>
+          <SectionTitle>GitHub Repository Guide</SectionTitle>
+          <Card style={{ background: "#1a1a2e", color: "#fff" }}>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>📁 ecomai-poc</div>
+            <div style={{ opacity: 0.6, fontSize: 13, marginBottom: 16 }}>github.com/your-org/ecomai-poc</div>
+            <CodeBlock code={`ecomai-poc/
+├── README.md
+├── .env.example
+├── package.json
+│
+├── /backend
+│   ├── server.js                  # Express entry point
+│   ├── /routes
+│   │   ├── chat.routes.js         # POST /api/chat
+│   │   ├── cart.routes.js         # POST /api/cart/add
+│   │   └── checkout.routes.js     # POST /api/checkout
+│   │
+│   ├── /services
+│   │   ├── ragService.js          # RAG pipeline (embed + retrieve)
+│   │   ├── agentService.js        # Claude API orchestration
+│   │   ├── intentService.js       # Intent classification
+│   │   ├── imageService.js        # Image captioning via Claude Vision
+│   │   ├── cartService.js         # Cart & checkout logic
+│   │   └── recommendService.js    # Recommendation engine
+│   │
+│   ├── /ingest
+│   │   └── inventoryIngest.js     # Script: DB → Pinecone embeddings
+│   │
+│   └── /middleware
+│       ├── authMiddleware.js      # Detect guest vs. auth user
+│       └── rateLimiter.js         # Per-user rate limiting
+│
+├── /frontend
+│   ├── /src
+│   │   ├── App.jsx
+│   │   ├── /components
+│   │   │   ├── ChatWidget.jsx     # Main chat interface
+│   │   │   ├── MessageBubble.jsx  # Individual message component
+│   │   │   ├── ProductCard.jsx    # Inline product display
+│   │   │   └── ImageUpload.jsx    # Image query component
+│   │   └── /hooks
+│   │       └── useChat.js         # Chat state + API calls
+│   └── index.html
+│
+└── /docs
+    ├── POC_DOCUMENT.md            # This document (markdown)
+    ├── API_SPEC.md                # API endpoint specifications
+    ├── RAG_FLOW.md                # RAG pipeline deep-dive
+    └── ENV_SETUP.md               # Developer onboarding guide`} />
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Environment Configuration (.env.example)</div>
+            <CodeBlock code={`# Anthropic
+ANTHROPIC_API_KEY=your_anthropic_key
+
+# OpenAI (Embeddings)
+OPENAI_API_KEY=your_openai_key
+
+# Pinecone
+PINECONE_API_KEY=your_pinecone_key
+PINECONE_INDEX_NAME=ecomai-products
+PINECONE_ENVIRONMENT=us-east-1-aws
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/ecomdb
+
+# Platform APIs
+CART_API_BASE_URL=https://your-platform.com/api/cart
+CHECKOUT_API_BASE_URL=https://your-platform.com/api/checkout
+AUTH_API_BASE_URL=https://your-platform.com/api/auth
+
+# App
+PORT=3001
+NODE_ENV=development`} />
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Quick Start (Engineering Team)</div>
+            <CodeBlock code={`# 1. Clone the repository
+git clone https://github.com/your-org/ecomai-poc.git
+cd ecomai-poc
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env
+# → Fill in all API keys
+
+# 4. Run inventory ingestion (one-time setup)
+node backend/ingest/inventoryIngest.js
+
+# 5. Start the backend
+npm run dev:backend    # Runs on http://localhost:3001
+
+# 6. Start the frontend (new terminal)
+npm run dev:frontend   # Runs on http://localhost:3000
+
+# 7. Test the chat agent
+# Open http://localhost:3000 and start chatting!`} />
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Core Service: ragService.js</div>
+            <CodeBlock code={`// backend/services/ragService.js
+import { Pinecone } from "@pinecone-database/pinecone";
+import OpenAI from "openai";
+
+const pinecone = new Pinecone({ apiKey: process.env.PINECONE_API_KEY });
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const index = pinecone.index(process.env.PINECONE_INDEX_NAME);
+
+export async function retrieveProducts(query, topK = 5) {
+  // 1. Embed the query
+  const embRes = await openai.embeddings.create({
+    model: "text-embedding-3-small",
+    input: query,
+  });
+  const queryVector = embRes.data[0].embedding;
+
+  // 2. Semantic search with in-stock filter
+  const results = await index.query({
+    vector: queryVector,
+    topK,
+    includeMetadata: true,
+    filter: { inStock: { $eq: true } },
+  });
+
+  // 3. Return formatted product chunks
+  return results.matches.map(m => ({
+    name: m.metadata.name,
+    price: m.metadata.price,
+    materials: m.metadata.materials,
+    description: m.metadata.description,
+    sku: m.metadata.sku,
+    score: m.score,
+  }));
+}`} />
+          </Card>
+        </div>
+      );
+
+      case "timeline": return (
+        <div>
+          <SectionTitle>POC Timeline — 6 Weeks</SectionTitle>
+          <Card>
+            <Table
+              headers={["Week", "Focus Area", "Deliverables", "Owner"]}
+              rows={[
+                ["Week 1", "Infrastructure & Ingest", "Pinecone setup, inventory embedding pipeline, .env config, repo initialisation", "Backend Engineer"],
+                ["Week 2", "RAG Pipeline & Agent Core", "ragService.js, agentService.js, Claude integration, system prompt tuning", "Backend Engineer"],
+                ["Week 3", "Intent & Auth Flows", "intentService.js, authMiddleware.js, guest vs. auth checkout routing", "Backend Engineer"],
+                ["Week 4", "Frontend Chat Widget", "ChatWidget.jsx, ProductCard.jsx, ImageUpload.jsx, API integration", "Frontend Engineer"],
+                ["Week 5", "Recommendation & Objection Engine", "recommendService.js, alternative product flow, session context pruning", "Full Stack"],
+                ["Week 6", "QA, Cost Audit & Demo Prep", "End-to-end testing, token cost report, LangSmith traces, management demo", "All + QA"],
+              ]}
+            />
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Success Criteria for POC Sign-off</div>
+            {[
+              "Agent correctly retrieves relevant products for ≥ 90% of test queries",
+              "Image-based queries return accurate product matches for ≥ 80% of test images",
+              "Guest checkout link generated correctly in 100% of purchase intent scenarios",
+              "Authenticated checkout completes end-to-end without manual intervention",
+              "Zero responses reference products outside the inventory context",
+              "Average LLM token cost per session is below the defined threshold ($0.003)",
+              "Agent response latency is under 3 seconds for 95th percentile of requests",
+            ].map((c, i) => (
+              <div key={i} style={{ display: "flex", gap: 10, marginBottom: 10, alignItems: "flex-start" }}>
+                <span style={{ color: "#059669", fontWeight: 700, fontSize: 16 }}>✓</span>
+                <span style={{ fontSize: 14, color: "#333" }}>{c}</span>
+              </div>
+            ))}
+          </Card>
+        </div>
+      );
+
+      case "risks": return (
+        <div>
+          <SectionTitle>Risks & Mitigations</SectionTitle>
+          <Card>
+            <Table
+              headers={["Risk", "Likelihood", "Impact", "Mitigation"]}
+              rows={[
+                ["LLM references out-of-inventory products", "Low", "High", "System prompt boundary enforcement + post-response SKU validation filter"],
+                ["Poor retrieval quality for niche queries", "Medium", "Medium", "Hybrid search (vector + keyword BM25); query expansion techniques"],
+                ["Image captioning inaccuracy", "Medium", "Medium", "Fallback to text prompt if caption confidence is low; user confirmation step"],
+                ["Inventory sync lag (stale embeddings)", "Low", "Medium", "Webhook-triggered re-embedding on product update; TTL-based cache invalidation"],
+                ["High LLM API costs at scale", "Low", "High", "RAG by default; session pruning; model tiering; rate limiting"],
+                ["Auth state detection failure", "Low", "High", "Graceful degradation to guest flow; explicit auth check before checkout API call"],
+                ["Redis session loss", "Low", "Low", "Stateless fallback; conversation history stored in client-side for recovery"],
+              ]}
+            />
+          </Card>
+          <Card>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Recommended Next Steps Post-POC</div>
+            {[
+              ["Production Hardening", "Add observability (LangSmith), error alerting, and automated regression testing."],
+              ["A/B Testing Framework", "Compare EcomAI-assisted sessions vs. standard navigation for conversion rate analysis."],
+              ["Multi-language Support", "Extend embedding and prompting strategy to support additional languages."],
+              ["Personalisation Layer", "Integrate user purchase history to power long-term personalised recommendations."],
+              ["Voice Interface", "Explore voice-to-text input for mobile app contexts."],
+            ].map(([t, d], i) => <Step key={i} num={i + 1} title={t} desc={d} />)}
+          </Card>
+          <Card style={{ background: "#1a1a2e", color: "#fff" }}>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Document Control</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 13, opacity: 0.85 }}>
+              <div>Version: <strong>1.0 — POC</strong></div>
+              <div>Status: <strong>Draft for Review</strong></div>
+              <div>Audience: <strong>Product, Engineering, Management</strong></div>
+              <div>Prepared by: <strong>AI/ML Engineering</strong></div>
+            </div>
+          </Card>
+        </div>
+      );
+
+      default: return null;
+    }
+  };
+
+  return (
+    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: "#f4f4f8", minHeight: "100vh", display: "flex" }}>
+      {/* Sidebar */}
+      <div style={{ width: 220, background: "#1a1a2e", color: "#fff", padding: "24px 0", position: "fixed", height: "100vh", overflowY: "auto", zIndex: 10 }}>
+        <div style={{ padding: "0 20px 20px", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+          <div style={{ fontWeight: 800, fontSize: 18 }}>EcomAI</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2 }}>POC Documentation v1.0</div>
+        </div>
+        <div style={{ padding: "12px 0" }}>
+          {sections.map(s => (
+            <button key={s.id} onClick={() => setActive(s.id)} style={{
+              display: "block", width: "100%", textAlign: "left",
+              padding: "10px 20px", background: active === s.id ? "rgba(79,70,229,0.3)" : "transparent",
+              color: active === s.id ? "#a5b4fc" : "rgba(255,255,255,0.65)",
+              border: "none", borderLeft: active === s.id ? "3px solid #a5b4fc" : "3px solid transparent",
+              cursor: "pointer", fontSize: 13, fontWeight: active === s.id ? 700 : 400,
+              transition: "all 0.15s"
+            }}>{s.label}</button>
+          ))}
+        </div>
+      </div>
+      {/* Main Content */}
+      <div style={{ marginLeft: 220, flex: 1, padding: "32px 32px 60px", maxWidth: 860 }}>
+        {renderSection()}
+      </div>
+    </div>
+  );
+}
